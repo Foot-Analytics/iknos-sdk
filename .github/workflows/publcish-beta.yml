@@ -1,0 +1,29 @@
+name: Publish beta
+on:
+  push:
+    branches: [main]
+    paths: ["openapi/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write   # npm provenance
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          registry-url: https://registry.npmjs.org
+      - run: npm ci
+      - run: npm run generate   # @hey-api/openapi-ts, from openapi/v2.beta.json
+      - run: npm run build
+      - run: npm test
+      - name: Beta version from the spec
+        run: |
+          base=$(node -p 'require("./openapi/v2.beta.json").info.version')
+          npm version --no-git-tag-version "${base}-beta.${GITHUB_RUN_NUMBER}"
+      - run: npm publish --tag beta --access public --provenance
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
