@@ -214,7 +214,7 @@ further if it happens again.
 
 ## Endpoints
 
-All endpoints are `GET`, under `https://api.footanalytics.com/api/v2`.
+All endpoints are `GET`, under `https://api-pre.iknos.bi/summary-pre/api/v2`.
 
 | Function                  | Path                                                    | Returns                                 |
 | ------------------------- | ------------------------------------------------------- | --------------------------------------- |
