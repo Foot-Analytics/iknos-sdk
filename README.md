@@ -251,13 +251,13 @@ See [CHANGELOG.md](CHANGELOG.md) for what changed in each release.
 ## Contributing
 
 The client is generated with [`@hey-api/openapi-ts`](https://heyapi.dev) from
-the API's OpenAPI document. Files under `src/generated/` are overwritten on
-every release: don't edit them by hand. To change an endpoint or a type, the
-change has to land in the API first.
+the API's OpenAPI document. `src/generated/` isn't committed: `npm run generate`
+writes it, and every release regenerates it from the spec. To change an
+endpoint or a type, the change has to land in the API first.
 
 ```sh
 npm install
-npm run generate   # regenerate src/generated/ from openapi/v2.beta.json
+npm run generate   # write src/generated/ from openapi/v2.beta.json
 npm test
 npm run build
 ```
