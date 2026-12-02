@@ -1,0 +1,1555 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Foot Analytics API",
+    "version": "2.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://api-pre.iknos.bi/summary-pre/api/v2"
+    }
+  ],
+  "security": [
+    {
+      "apiKey": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "realtime"
+    }
+  ],
+  "paths": {
+    "/realtime/locals/{localId}/instant": {
+      "get": {
+        "operationId": "getLocalInstant",
+        "summary": "Latest occupancy of a local",
+        "tags": [
+          "realtime"
+        ],
+        "parameters": [
+          {
+            "name": "localId",
+            "in": "path",
+            "required": true,
+            "description": "Local id: a positive integer.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "values": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {},
+                          "additionalProperties": {},
+                          "description": "Latest occupancy reading. `values` is null when there is no data yet. Untyped object; fields may change."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "period": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/PeriodGap"
+                          },
+                          "description": "The stretches of the requested period without data, sorted by `from`. Empty when there are none."
+                        }
+                      },
+                      "required": [
+                        "period"
+                      ],
+                      "additionalProperties": {},
+                      "description": "Facts about the request. Fields are added in minor releases."
+                    }
+                  },
+                  "required": [
+                    "values",
+                    "meta"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/realtime/locals/{localId}/prediction": {
+      "get": {
+        "operationId": "getLocalPrediction",
+        "summary": "Occupancy of the day, with the prediction for the rest of it",
+        "tags": [
+          "realtime"
+        ],
+        "parameters": [
+          {
+            "name": "localId",
+            "in": "path",
+            "required": true,
+            "description": "Local id: a positive integer.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "values": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {},
+                            "additionalProperties": {}
+                          },
+                          "description": "List of rows. Each row is untyped; fields may change."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "period": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/PeriodGap"
+                          },
+                          "description": "The stretches of the requested period without data, sorted by `from`. Empty when there are none."
+                        }
+                      },
+                      "required": [
+                        "period"
+                      ],
+                      "additionalProperties": {},
+                      "description": "Facts about the request. Fields are added in minor releases."
+                    }
+                  },
+                  "required": [
+                    "values",
+                    "meta"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/realtime/locals/{localId}/prediction-since": {
+      "get": {
+        "operationId": "getLocalPredictionSince",
+        "summary": "Occupancy and prediction since a timestamp",
+        "tags": [
+          "realtime"
+        ],
+        "parameters": [
+          {
+            "name": "localId",
+            "in": "path",
+            "required": true,
+            "description": "Local id: a positive integer.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          },
+          {
+            "name": "timestamp",
+            "in": "query",
+            "required": true,
+            "description": "Unix timestamp in seconds.",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "values": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {},
+                            "additionalProperties": {}
+                          },
+                          "description": "List of rows. Each row is untyped; fields may change."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "period": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/PeriodGap"
+                          },
+                          "description": "The stretches of the requested period without data, sorted by `from`. Empty when there are none."
+                        }
+                      },
+                      "required": [
+                        "period"
+                      ],
+                      "additionalProperties": {},
+                      "description": "Facts about the request. Fields are added in minor releases."
+                    }
+                  },
+                  "required": [
+                    "values",
+                    "meta"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/realtime/locals/{localId}/wellness": {
+      "get": {
+        "operationId": "getLocalWellness",
+        "summary": "Latest wellness measures of a local",
+        "tags": [
+          "realtime"
+        ],
+        "parameters": [
+          {
+            "name": "localId",
+            "in": "path",
+            "required": true,
+            "description": "Local id: a positive integer.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "values": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {},
+                            "additionalProperties": {}
+                          },
+                          "description": "List of rows. Each row is untyped; fields may change."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "period": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/PeriodGap"
+                          },
+                          "description": "The stretches of the requested period without data, sorted by `from`. Empty when there are none."
+                        }
+                      },
+                      "required": [
+                        "period"
+                      ],
+                      "additionalProperties": {},
+                      "description": "Facts about the request. Fields are added in minor releases."
+                    }
+                  },
+                  "required": [
+                    "values",
+                    "meta"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/realtime/locals/{localId}/time-zone": {
+      "get": {
+        "operationId": "getLocalTimeZone",
+        "summary": "Time zone of a local",
+        "tags": [
+          "realtime"
+        ],
+        "parameters": [
+          {
+            "name": "localId",
+            "in": "path",
+            "required": true,
+            "description": "Local id: a positive integer.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "values": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "IANA time zone of the local. `values` is null when the local has none."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "period": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/PeriodGap"
+                          },
+                          "description": "The stretches of the requested period without data, sorted by `from`. Empty when there are none."
+                        }
+                      },
+                      "required": [
+                        "period"
+                      ],
+                      "additionalProperties": {},
+                      "description": "Facts about the request. Fields are added in minor releases."
+                    }
+                  },
+                  "required": [
+                    "values",
+                    "meta"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/realtime/locals/{localId}/limits": {
+      "get": {
+        "operationId": "getLocalLimits",
+        "summary": "Occupancy limits of a local",
+        "description": "Answers 404 `NOT_CONFIGURED` when the local has no limits configured.",
+        "tags": [
+          "realtime"
+        ],
+        "parameters": [
+          {
+            "name": "localId",
+            "in": "path",
+            "required": true,
+            "description": "Local id: a positive integer.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "values": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/LimitEntry"
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "period": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/PeriodGap"
+                          },
+                          "description": "The stretches of the requested period without data, sorted by `from`. Empty when there are none."
+                        }
+                      },
+                      "required": [
+                        "period"
+                      ],
+                      "additionalProperties": {},
+                      "description": "Facts about the request. Fields are added in minor releases."
+                    }
+                  },
+                  "required": [
+                    "values",
+                    "meta"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/realtime/locals/{localId}/zones": {
+      "get": {
+        "operationId": "listLocalZones",
+        "summary": "Zones and counters of a local",
+        "description": "One row per entry: the local-wide entry, then the zones, then the counters, each tagged with its `type`. Callers with access to only some zones and counters get just those, without the local-wide entry.",
+        "tags": [
+          "realtime"
+        ],
+        "parameters": [
+          {
+            "name": "localId",
+            "in": "path",
+            "required": true,
+            "description": "Local id: a positive integer.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "values": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ZoneListingEntry"
+                      },
+                      "description": "One row per entity: its `id` and its fields."
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "period": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/PeriodGap"
+                          },
+                          "description": "The stretches of the requested period without data, sorted by `from`. Empty when there are none."
+                        }
+                      },
+                      "required": [
+                        "period"
+                      ],
+                      "additionalProperties": {},
+                      "description": "Facts about the request. Fields are added in minor releases."
+                    }
+                  },
+                  "required": [
+                    "values",
+                    "meta"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/realtime/locals/{localId}/zones/{zone}/instant": {
+      "get": {
+        "operationId": "getZoneInstant",
+        "summary": "Latest occupancy of a zone",
+        "tags": [
+          "realtime"
+        ],
+        "parameters": [
+          {
+            "name": "localId",
+            "in": "path",
+            "required": true,
+            "description": "Local id: a positive integer.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          },
+          {
+            "name": "zone",
+            "in": "path",
+            "required": true,
+            "description": "Zone id, unique within the local. Case and spacing matter.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[^\\x00-\\x1f\\x7f]+$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "values": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {},
+                          "additionalProperties": {},
+                          "description": "Latest occupancy reading. `values` is null when there is no data yet. Untyped object; fields may change."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "period": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/PeriodGap"
+                          },
+                          "description": "The stretches of the requested period without data, sorted by `from`. Empty when there are none."
+                        }
+                      },
+                      "required": [
+                        "period"
+                      ],
+                      "additionalProperties": {},
+                      "description": "Facts about the request. Fields are added in minor releases."
+                    }
+                  },
+                  "required": [
+                    "values",
+                    "meta"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/realtime/locals/{localId}/zones/{zone}/limits": {
+      "get": {
+        "operationId": "getZoneLimits",
+        "summary": "Occupancy limits of a zone",
+        "description": "The zone's own limits, or the local-wide ones when it has none. Answers 404 `NOT_CONFIGURED` when the local has no limits configured.",
+        "tags": [
+          "realtime"
+        ],
+        "parameters": [
+          {
+            "name": "localId",
+            "in": "path",
+            "required": true,
+            "description": "Local id: a positive integer.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          },
+          {
+            "name": "zone",
+            "in": "path",
+            "required": true,
+            "description": "Zone id, unique within the local. Case and spacing matter.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[^\\x00-\\x1f\\x7f]+$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "values": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/LimitEntry"
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "period": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/PeriodGap"
+                          },
+                          "description": "The stretches of the requested period without data, sorted by `from`. Empty when there are none."
+                        }
+                      },
+                      "required": [
+                        "period"
+                      ],
+                      "additionalProperties": {},
+                      "description": "Facts about the request. Fields are added in minor releases."
+                    }
+                  },
+                  "required": [
+                    "values",
+                    "meta"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/realtime/locals/{localId}/counters/{counter}/instant": {
+      "get": {
+        "operationId": "getCounterInstant",
+        "summary": "Latest occupancy of a counter",
+        "tags": [
+          "realtime"
+        ],
+        "parameters": [
+          {
+            "name": "localId",
+            "in": "path",
+            "required": true,
+            "description": "Local id: a positive integer.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          },
+          {
+            "name": "counter",
+            "in": "path",
+            "required": true,
+            "description": "Counter id, unique within the local. Case and spacing matter.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[^\\x00-\\x1f\\x7f]+$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "values": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {},
+                          "additionalProperties": {},
+                          "description": "Latest occupancy reading. `values` is null when there is no data yet. Untyped object; fields may change."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "period": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/PeriodGap"
+                          },
+                          "description": "The stretches of the requested period without data, sorted by `from`. Empty when there are none."
+                        }
+                      },
+                      "required": [
+                        "period"
+                      ],
+                      "additionalProperties": {},
+                      "description": "Facts about the request. Fields are added in minor releases."
+                    }
+                  },
+                  "required": [
+                    "values",
+                    "meta"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/realtime/locals/{localId}/counters/{counter}/limits": {
+      "get": {
+        "operationId": "getCounterLimits",
+        "summary": "Occupancy limits of a counter",
+        "description": "The counter's own limits, or the local-wide ones when it has none. Answers 404 `NOT_CONFIGURED` when the local has no limits configured.",
+        "tags": [
+          "realtime"
+        ],
+        "parameters": [
+          {
+            "name": "localId",
+            "in": "path",
+            "required": true,
+            "description": "Local id: a positive integer.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          },
+          {
+            "name": "counter",
+            "in": "path",
+            "required": true,
+            "description": "Counter id, unique within the local. Case and spacing matter.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[^\\x00-\\x1f\\x7f]+$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "values": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/LimitEntry"
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "period": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/PeriodGap"
+                          },
+                          "description": "The stretches of the requested period without data, sorted by `from`. Empty when there are none."
+                        }
+                      },
+                      "required": [
+                        "period"
+                      ],
+                      "additionalProperties": {},
+                      "description": "Facts about the request. Fields are added in minor releases."
+                    }
+                  },
+                  "required": [
+                    "values",
+                    "meta"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "apiKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Organization API key."
+      }
+    },
+    "headers": {
+      "RateLimit-Limit": {
+        "description": "Requests allowed in the current window.",
+        "schema": {
+          "type": "integer"
+        }
+      },
+      "RateLimit-Remaining": {
+        "description": "Requests left in the current window.",
+        "schema": {
+          "type": "integer"
+        }
+      },
+      "RateLimit-Reset": {
+        "description": "Seconds until the current window resets.",
+        "schema": {
+          "type": "integer"
+        }
+      },
+      "Retry-After": {
+        "description": "Seconds to wait before retrying.",
+        "schema": {
+          "type": "integer"
+        }
+      }
+    },
+    "schemas": {
+      "Problem": {
+        "type": "object",
+        "description": "Error body (RFC 9457 problem details).",
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "INVALID_REQUEST",
+              "UNAUTHENTICATED",
+              "ACCESS_DENIED",
+              "MISSING_SCOPE",
+              "WRITE_REQUIRES_ADMIN",
+              "NOT_FOUND",
+              "NOT_CONFIGURED",
+              "MISSING_IN_PERIOD",
+              "RATE_LIMITED",
+              "QUOTA_EXCEEDED",
+              "INTERNAL_ERROR",
+              "ACCESS_UNAVAILABLE"
+            ],
+            "description": "Stable machine-readable error code."
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string",
+            "description": "The missing scope. Only on MISSING_SCOPE."
+          },
+          "issues": {
+            "type": "array",
+            "description": "Validation issues. Only on INVALID_REQUEST.",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "missing": {
+            "type": "array",
+            "description": "Ids of the entities with no data in the requested period. Only on MISSING_IN_PERIOD.",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "detail",
+          "instance",
+          "code"
+        ],
+        "additionalProperties": true
+      },
+      "RateLimitProblem": {
+        "description": "Error body of a 429 response.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Problem"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "RATE_LIMITED",
+                  "QUOTA_EXCEEDED"
+                ]
+              },
+              "bucket": {
+                "type": "string"
+              },
+              "window": {
+                "type": "string",
+                "enum": [
+                  "minute",
+                  "month"
+                ],
+                "description": "The window that was exceeded."
+              },
+              "limit": {
+                "type": "integer",
+                "description": "Requests allowed in that window."
+              },
+              "resetAt": {
+                "type": "string",
+                "format": "date-time",
+                "description": "When the window resets."
+              }
+            },
+            "required": [
+              "bucket",
+              "window",
+              "limit",
+              "resetAt"
+            ]
+          }
+        ]
+      },
+      "LimitEntry": {
+        "type": "object",
+        "properties": {
+          "zone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": {}
+      },
+      "PeriodGap": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "enum": [
+              "NOT_IN_PRODUCTION",
+              "NOT_CREATED",
+              "NOT_COMPUTED"
+            ],
+            "description": "Why the stretch has no data: `NOT_IN_PRODUCTION` (the local was not in production), `NOT_CREATED` (the entity did not exist yet) or `NOT_COMPUTED` (the data was not computed)."
+          },
+          "from": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+            "description": "First workday of the gap, as YYYY-MM-DD (inclusive)."
+          },
+          "to": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+            "description": "Last workday of the gap, as YYYY-MM-DD (inclusive)."
+          },
+          "id": {
+            "description": "On list routes, the `id` of the row the gap concerns. Absent when it concerns the whole response.",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            ]
+          },
+          "tag": {
+            "description": "The tag the gap concerns, when it is about one.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "from",
+          "to"
+        ],
+        "additionalProperties": {},
+        "description": "A stretch of the requested period without data, in workdays (both bounds inclusive), and the reason."
+      },
+      "ZoneListingEntry": {
+        "type": "object",
+        "properties": {
+          "zone": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "local",
+              "zone",
+              "counter"
+            ],
+            "description": "\"local\" is the local-wide entry, \"zone\" a zone, \"counter\" a counter."
+          },
+          "id": {
+            "type": "string",
+            "description": "Id of the zone, the counter or the local-wide entry."
+          }
+        },
+        "required": [
+          "zone",
+          "type",
+          "id"
+        ],
+        "additionalProperties": {}
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Invalid request: invalid parameters, a zone or counter unknown for the local, or malformed credentials.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "The API key is missing or invalid.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "The API key does not grant access to this resource.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Route not found (`NOT_FOUND`), or the resource exists but has no configuration yet (`NOT_CONFIGURED`).",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "TooManyRequests": {
+        "description": "Rate limit or monthly quota exceeded.",
+        "headers": {
+          "Retry-After": {
+            "$ref": "#/components/headers/Retry-After"
+          },
+          "RateLimit-Limit": {
+            "$ref": "#/components/headers/RateLimit-Limit"
+          },
+          "RateLimit-Remaining": {
+            "$ref": "#/components/headers/RateLimit-Remaining"
+          },
+          "RateLimit-Reset": {
+            "$ref": "#/components/headers/RateLimit-Reset"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/RateLimitProblem"
+            }
+          }
+        }
+      },
+      "InternalError": {
+        "description": "Unexpected error.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "ServiceUnavailable": {
+        "description": "The service is temporarily unavailable.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      }
+    }
+  }
+}

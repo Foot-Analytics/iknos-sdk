@@ -24,7 +24,7 @@ wellness and capacity limits for your sites, their zones and their counters.
 ## Install
 
 ```sh
-npm install @foot-analytics/sdk@beta
+npm install @iknos/sdk@beta
 ```
 
 Requirements: Node.js 18 or later (it uses the built-in `fetch`), and
@@ -34,7 +34,7 @@ type declarations.
 ## Quick start
 
 ```ts
-import { client, getLocalInstant } from "@foot-analytics/sdk";
+import { client, getLocalInstant } from "@iknos/sdk";
 
 client.setConfig({
   auth: () => process.env.FOOT_ANALYTICS_API_KEY,
@@ -165,7 +165,7 @@ problem document. `MISSING_IN_PERIOD` throws its own `MissingInPeriodError`,
 which adds `missing`:
 
 ```ts
-import { ApiError, MissingInPeriodError } from "@foot-analytics/sdk";
+import { ApiError, MissingInPeriodError } from "@iknos/sdk";
 
 try {
   await getLocalInstant({ path: { localId: 42 } });
@@ -240,7 +240,7 @@ this package is generated from: [`openapi/v2.beta.json`](openapi/v2.beta.json).
   fields or error codes; a patch fixes documentation or types. Neither breaks
   existing code.
 - **Beta** endpoints ship on the `beta` dist-tag
-  (`npm install @foot-analytics/sdk@beta`) and can change shape between
+  (`npm install @iknos/sdk@beta`) and can change shape between
   minors. An endpoint becomes **stable** once its shape is final; from then
   on, breaking changes only come with a new major.
 - A **deprecated** endpoint is marked in the types and answers with
@@ -251,13 +251,13 @@ See [CHANGELOG.md](CHANGELOG.md) for what changed in each release.
 ## Contributing
 
 The client is generated with [`@hey-api/openapi-ts`](https://heyapi.dev) from
-the API's OpenAPI document. Files under `src/generated/` are overwritten on
-every release: don't edit them by hand. To change an endpoint or a type, the
-change has to land in the API first.
+the API's OpenAPI document. `src/generated/` isn't committed: `npm run generate`
+writes it, and every release regenerates it from the spec. To change an
+endpoint or a type, the change has to land in the API first.
 
 ```sh
 npm install
-npm run generate   # regenerate src/generated/ from openapi/v2.beta.json
+npm run generate   # write src/generated/ from openapi/v2.beta.json
 npm test
 npm run build
 ```
