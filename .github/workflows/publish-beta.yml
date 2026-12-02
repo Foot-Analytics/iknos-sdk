@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-  id-token: write   # npm provenance
+  id-token: write   # npm trusted publishing (OIDC) and provenance
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -14,8 +14,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           registry-url: https://registry.npmjs.org
+      # Trusted publishing needs npm >= 11.5.1; Node 24's bundled npm may be older.
+      - run: npm install -g npm@^11.5.1
       - run: npm ci
       - run: npm run generate   # @hey-api/openapi-ts, from openapi/v2.beta.json
       - run: npm run build
@@ -24,6 +26,6 @@ jobs:
         run: |
           base=$(node -p 'require("./openapi/v2.beta.json").info.version')
           npm version --no-git-tag-version "${base}-beta.${GITHUB_RUN_NUMBER}"
-      - run: npm publish --tag beta --access public --provenance
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      # Authenticates through the trusted publisher set on npmjs.com (this repo
+      # and this workflow file), with no token; npm adds provenance on its own.
+      - run: npm publish --tag beta --access public
