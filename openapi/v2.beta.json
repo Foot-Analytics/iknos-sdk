@@ -17,6 +17,9 @@
   "tags": [
     {
       "name": "realtime"
+    },
+    {
+      "name": "screens"
     }
   ],
   "paths": {
@@ -62,10 +65,7 @@
                     "values": {
                       "anyOf": [
                         {
-                          "type": "object",
-                          "properties": {},
-                          "additionalProperties": {},
-                          "description": "Latest occupancy reading. `values` is null when there is no data yet. Untyped object; fields may change."
+                          "$ref": "#/components/schemas/OccupancyReading"
                         },
                         {
                           "type": "null"
@@ -252,9 +252,9 @@
             "name": "timestamp",
             "in": "query",
             "required": true,
-            "description": "Unix timestamp in seconds.",
+            "description": "Unix timestamp in seconds, an integer.",
             "schema": {
-              "type": "number"
+              "type": "integer"
             }
           }
         ],
@@ -807,10 +807,7 @@
                     "values": {
                       "anyOf": [
                         {
-                          "type": "object",
-                          "properties": {},
-                          "additionalProperties": {},
-                          "description": "Latest occupancy reading. `values` is null when there is no data yet. Untyped object; fields may change."
+                          "$ref": "#/components/schemas/OccupancyReading"
                         },
                         {
                           "type": "null"
@@ -1038,10 +1035,7 @@
                     "values": {
                       "anyOf": [
                         {
-                          "type": "object",
-                          "properties": {},
-                          "additionalProperties": {},
-                          "description": "Latest occupancy reading. `values` is null when there is no data yet. Untyped object; fields may change."
+                          "$ref": "#/components/schemas/OccupancyReading"
                         },
                         {
                           "type": "null"
@@ -1214,6 +1208,891 @@
           }
         }
       }
+    },
+    "/screens/{uuid}/instant": {
+      "get": {
+        "operationId": "getScreenInstant",
+        "summary": "Latest occupancy of the screen's local",
+        "description": "Answers 403 `SCREEN_DISABLED` when the screen is disabled (its settings say `disabled: true`): it gets no occupancy.",
+        "tags": [
+          "screens"
+        ],
+        "security": [
+          {
+            "screen": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "uuid",
+            "in": "path",
+            "required": true,
+            "description": "Screen UUID. It must be the same as the one in the `Authorization: Screen <uuid>` header.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "values": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/OccupancyReading"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "period": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/PeriodGap"
+                          },
+                          "description": "The stretches of the requested period without data, sorted by `from`. Empty when there are none."
+                        }
+                      },
+                      "required": [
+                        "period"
+                      ],
+                      "additionalProperties": {},
+                      "description": "Facts about the request. Fields are added in minor releases."
+                    }
+                  },
+                  "required": [
+                    "values",
+                    "meta"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/screens/{uuid}/time-zone": {
+      "get": {
+        "operationId": "getScreenTimeZone",
+        "summary": "Time zone of the screen's local",
+        "tags": [
+          "screens"
+        ],
+        "security": [
+          {
+            "screen": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "uuid",
+            "in": "path",
+            "required": true,
+            "description": "Screen UUID. It must be the same as the one in the `Authorization: Screen <uuid>` header.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "values": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "IANA time zone of the local. `values` is null when the local has none."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "period": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/PeriodGap"
+                          },
+                          "description": "The stretches of the requested period without data, sorted by `from`. Empty when there are none."
+                        }
+                      },
+                      "required": [
+                        "period"
+                      ],
+                      "additionalProperties": {},
+                      "description": "Facts about the request. Fields are added in minor releases."
+                    }
+                  },
+                  "required": [
+                    "values",
+                    "meta"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/screens/{uuid}/limits": {
+      "get": {
+        "operationId": "getScreenLimits",
+        "summary": "Occupancy limits of the screen's local",
+        "description": "Answers 404 `NOT_CONFIGURED` when the local has no limits configured.",
+        "tags": [
+          "screens"
+        ],
+        "security": [
+          {
+            "screen": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "uuid",
+            "in": "path",
+            "required": true,
+            "description": "Screen UUID. It must be the same as the one in the `Authorization: Screen <uuid>` header.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "values": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/LimitEntry"
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "period": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/PeriodGap"
+                          },
+                          "description": "The stretches of the requested period without data, sorted by `from`. Empty when there are none."
+                        }
+                      },
+                      "required": [
+                        "period"
+                      ],
+                      "additionalProperties": {},
+                      "description": "Facts about the request. Fields are added in minor releases."
+                    }
+                  },
+                  "required": [
+                    "values",
+                    "meta"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/screens/{uuid}/zones": {
+      "get": {
+        "operationId": "listScreenZones",
+        "summary": "Zones and counters of the screen's local",
+        "description": "One row per entry: the local-wide entry, then the zones, then the counters, each tagged with its `type`. A screen whose reach covers only some zones and counters gets just those, without the local-wide entry.",
+        "tags": [
+          "screens"
+        ],
+        "security": [
+          {
+            "screen": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "uuid",
+            "in": "path",
+            "required": true,
+            "description": "Screen UUID. It must be the same as the one in the `Authorization: Screen <uuid>` header.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "values": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ZoneListingEntry"
+                      },
+                      "description": "One row per entity: its `id` and its fields."
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "period": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/PeriodGap"
+                          },
+                          "description": "The stretches of the requested period without data, sorted by `from`. Empty when there are none."
+                        }
+                      },
+                      "required": [
+                        "period"
+                      ],
+                      "additionalProperties": {},
+                      "description": "Facts about the request. Fields are added in minor releases."
+                    }
+                  },
+                  "required": [
+                    "values",
+                    "meta"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/screens/{uuid}/zones/{zone}/instant": {
+      "get": {
+        "operationId": "getScreenZoneInstant",
+        "summary": "Latest occupancy of a zone of the screen's local",
+        "description": "Answers 403 `SCREEN_DISABLED` when the screen is disabled (its settings say `disabled: true`): it gets no occupancy.",
+        "tags": [
+          "screens"
+        ],
+        "security": [
+          {
+            "screen": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "uuid",
+            "in": "path",
+            "required": true,
+            "description": "Screen UUID. It must be the same as the one in the `Authorization: Screen <uuid>` header.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "zone",
+            "in": "path",
+            "required": true,
+            "description": "Zone id, unique within the screen's local. Case and spacing matter.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[^\\x00-\\x1f\\x7f]+$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "values": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/OccupancyReading"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "period": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/PeriodGap"
+                          },
+                          "description": "The stretches of the requested period without data, sorted by `from`. Empty when there are none."
+                        }
+                      },
+                      "required": [
+                        "period"
+                      ],
+                      "additionalProperties": {},
+                      "description": "Facts about the request. Fields are added in minor releases."
+                    }
+                  },
+                  "required": [
+                    "values",
+                    "meta"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/screens/{uuid}/zones/{zone}/limits": {
+      "get": {
+        "operationId": "getScreenZoneLimits",
+        "summary": "Occupancy limits of a zone of the screen's local",
+        "description": "The zone's own limits, or the local-wide ones when it has none. Answers 404 `NOT_CONFIGURED` when the local has no limits configured.",
+        "tags": [
+          "screens"
+        ],
+        "security": [
+          {
+            "screen": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "uuid",
+            "in": "path",
+            "required": true,
+            "description": "Screen UUID. It must be the same as the one in the `Authorization: Screen <uuid>` header.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "zone",
+            "in": "path",
+            "required": true,
+            "description": "Zone id, unique within the screen's local. Case and spacing matter.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[^\\x00-\\x1f\\x7f]+$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "values": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/LimitEntry"
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "period": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/PeriodGap"
+                          },
+                          "description": "The stretches of the requested period without data, sorted by `from`. Empty when there are none."
+                        }
+                      },
+                      "required": [
+                        "period"
+                      ],
+                      "additionalProperties": {},
+                      "description": "Facts about the request. Fields are added in minor releases."
+                    }
+                  },
+                  "required": [
+                    "values",
+                    "meta"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/screens/{uuid}/config": {
+      "get": {
+        "operationId": "getScreenConfig",
+        "summary": "Display settings of the screen",
+        "description": "The screen's display settings: what it shows, how it is laid out and which map it uses. Beta: the layout parts (`dynamic.cells` and the style maps) are kept as stored and may change. Answers 404 `NOT_CONFIGURED` when the screen has no settings.",
+        "tags": [
+          "screens"
+        ],
+        "security": [
+          {
+            "screen": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "uuid",
+            "in": "path",
+            "required": true,
+            "description": "Screen UUID. It must be the same as the one in the `Authorization: Screen <uuid>` header.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "values": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/ScreenConfig"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "period": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/PeriodGap"
+                          },
+                          "description": "The stretches of the requested period without data, sorted by `from`. Empty when there are none."
+                        }
+                      },
+                      "required": [
+                        "period"
+                      ],
+                      "additionalProperties": {},
+                      "description": "Facts about the request. Fields are added in minor releases."
+                    }
+                  },
+                  "required": [
+                    "values",
+                    "meta"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/screens/{uuid}/mappedin-token": {
+      "get": {
+        "operationId": "getScreenMappedinToken",
+        "summary": "Access token for the indoor map SDK",
+        "description": "A short-lived token for the indoor map SDK. The same token is served to every screen until shortly before it expires.",
+        "tags": [
+          "screens"
+        ],
+        "security": [
+          {
+            "screen": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "uuid",
+            "in": "path",
+            "required": true,
+            "description": "Screen UUID. It must be the same as the one in the `Authorization: Screen <uuid>` header.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "values": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/MappedinToken"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "period": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/PeriodGap"
+                          },
+                          "description": "The stretches of the requested period without data, sorted by `from`. Empty when there are none."
+                        }
+                      },
+                      "required": [
+                        "period"
+                      ],
+                      "additionalProperties": {},
+                      "description": "Facts about the request. Fields are added in minor releases."
+                    }
+                  },
+                  "required": [
+                    "values",
+                    "meta"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "502": {
+            "description": "A service this route depends on failed or answered something unusable (`UPSTREAM_ERROR`). Retry later.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1222,6 +2101,12 @@
         "type": "http",
         "scheme": "bearer",
         "description": "Organization API key."
+      },
+      "screen": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Authorization",
+        "description": "Public screen credential: `Authorization: Screen <uuid>`. The UUID must also be the `{uuid}` of the path."
       }
     },
     "headers": {
@@ -1279,12 +2164,14 @@
               "ACCESS_DENIED",
               "MISSING_SCOPE",
               "WRITE_REQUIRES_ADMIN",
+              "SCREEN_DISABLED",
               "NOT_FOUND",
               "NOT_CONFIGURED",
               "MISSING_IN_PERIOD",
               "RATE_LIMITED",
               "QUOTA_EXCEEDED",
               "INTERNAL_ERROR",
+              "UPSTREAM_ERROR",
               "ACCESS_UNAVAILABLE"
             ],
             "description": "Stable machine-readable error code."
@@ -1375,17 +2262,105 @@
           }
         ]
       },
+      "CssStyle": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string"
+        },
+        "additionalProperties": {
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        "description": "Style properties, as CSS property name to value (for example `backgroundColor`: `#fff`).",
+        "examples": [
+          {
+            "backgroundColor": "#ffffff",
+            "fontSize": 16,
+            "padding": "1vh 2vw"
+          }
+        ]
+      },
       "LimitEntry": {
         "type": "object",
         "properties": {
           "zone": {
+            "description": "The zone or counter the band applies to. `null` when it applies to the whole local.",
             "type": [
               "string",
               "null"
             ]
+          },
+          "value": {
+            "description": "Threshold of the band, in people. Absent when not set.",
+            "type": "number"
+          },
+          "color": {
+            "description": "CSS color of the band.",
+            "type": "string"
           }
         },
-        "additionalProperties": {}
+        "required": [
+          "zone"
+        ],
+        "description": "An occupancy band: a color and the threshold it applies up to. Bands come in the order they are stored, not sorted: sort them by `value`."
+      },
+      "MappedinToken": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string",
+            "description": "Access token for the indoor map SDK."
+          },
+          "expiresIn": {
+            "description": "Seconds the token stays valid, counted from this response. Absent when unknown.",
+            "type": "integer",
+            "exclusiveMinimum": 0
+          }
+        },
+        "required": [
+          "accessToken"
+        ],
+        "description": "A short-lived access token for the indoor map SDK."
+      },
+      "OccupancyReading": {
+        "type": "object",
+        "properties": {
+          "timestamp": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "description": "Moment of the reading, as a Unix timestamp in seconds."
+          },
+          "occupancy": {
+            "description": "Number of people. Can be 0 or `null` when there was no reading: check `realOccupancyValue`.",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "occupancySmooth": {
+            "description": "Number of people, smoothed over the neighbouring readings. This is the value dashboards show. The latest values may be revised as later readings arrive. Can be 0 or `null` when there was no reading: check `realOccupancyValue`.",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "realOccupancyValue": {
+            "description": "The measured value. `null` when there was no reading.",
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "timestamp",
+          "occupancy",
+          "occupancySmooth",
+          "realOccupancyValue"
+        ],
+        "description": "Latest occupancy reading. The route answers `values: null` when there is no data yet."
       },
       "PeriodGap": {
         "type": "object",
@@ -1413,15 +2388,9 @@
           },
           "id": {
             "description": "On list routes, the `id` of the row the gap concerns. Absent when it concerns the whole response.",
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991
-              }
+            "type": [
+              "string",
+              "integer"
             ]
           },
           "tag": {
@@ -1436,6 +2405,1659 @@
         ],
         "additionalProperties": {},
         "description": "A stretch of the requested period without data, in workdays (both bounds inclusive), and the reason."
+      },
+      "ScreenCell": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "description": "Whether the elements are stacked (`col`) or side by side (`row`). It may be a template, such as `row::col` (the first in the horizontal layout, the second in the vertical one).",
+            "type": "string"
+          },
+          "style": {
+            "description": "Style of the cell.",
+            "$ref": "#/components/schemas/CssStyle"
+          },
+          "elements": {
+            "description": "The elements of the cell.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScreenElement"
+            }
+          }
+        },
+        "additionalProperties": {},
+        "description": "A cell of the layout. Besides the fields below, other keys (such as `.maintenance` variants) are kept as they are."
+      },
+      "ScreenConfig": {
+        "type": "object",
+        "properties": {
+          "disabled": {
+            "type": "boolean",
+            "description": "The screen is turned off: show the disabled message instead of data."
+          },
+          "lang": {
+            "type": "string",
+            "description": "Language of the screen, as a locale."
+          },
+          "redirectToDynamic": {
+            "type": "boolean",
+            "description": "Shows the dynamic screen."
+          },
+          "redirectToSpaces": {
+            "type": "boolean",
+            "description": "Shows the spaces screen."
+          },
+          "useSpaces": {
+            "type": "boolean",
+            "description": "Uses the spaces."
+          },
+          "usesRegular": {
+            "type": "boolean",
+            "description": "Uses the regular screen."
+          },
+          "usePrediction": {
+            "type": "boolean",
+            "description": "Shows the prediction."
+          },
+          "useWellness": {
+            "type": "boolean",
+            "description": "Shows the wellness."
+          },
+          "maintenance": {
+            "type": "boolean",
+            "description": "The screen is in maintenance mode."
+          },
+          "isLegacy": {
+            "type": "boolean",
+            "description": "The screen uses the previous layout.",
+            "deprecated": true
+          },
+          "string1": {
+            "type": "string",
+            "description": "First line of text, as a translation key.",
+            "deprecated": true
+          },
+          "string2": {
+            "type": "string",
+            "description": "Second line of text, as a translation key.",
+            "deprecated": true
+          },
+          "dontShowCurrentValue": {
+            "type": "boolean",
+            "description": "Hides the current value."
+          },
+          "dontObfuscateLowOccupancy": {
+            "type": "boolean",
+            "description": "Shows the exact value when it is low."
+          },
+          "disabledMessage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            ],
+            "description": "Message shown when the screen is off: a text, or a text per locale."
+          },
+          "limitMessages": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "text": {
+                      "type": "string",
+                      "description": "Message."
+                    },
+                    "subtext": {
+                      "type": "string",
+                      "description": "Second line."
+                    },
+                    "image": {
+                      "type": "string",
+                      "description": "Image URL."
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "description": "Messages shown at each occupancy limit, in order. An entry that is not an object is null, so positions do not shift."
+          },
+          "fontColors": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            ],
+            "description": "Colors of the text: a list (an entry that is not a string is null, so positions do not shift), or a color per name."
+          },
+          "logosTop": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScreenLogo"
+            },
+            "description": "Logos at the top."
+          },
+          "logosBot": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScreenLogo"
+            },
+            "description": "Logos at the bottom."
+          },
+          "logosTopHideV": {
+            "type": "boolean",
+            "description": "Hides the top logos in the vertical layout."
+          },
+          "topBannerColor": {
+            "type": "string",
+            "description": "Color of the top banner."
+          },
+          "botBannerColor": {
+            "type": "string",
+            "description": "Color of the bottom banner."
+          },
+          "topPadding": {
+            "type": "string",
+            "description": "Padding of the top banner."
+          },
+          "botPadding": {
+            "type": "string",
+            "description": "Padding of the bottom banner."
+          },
+          "topJustify": {
+            "type": "string",
+            "description": "Horizontal alignment of the top banner."
+          },
+          "topJustify_v": {
+            "type": "string",
+            "description": "Alignment of the top banner in the vertical layout."
+          },
+          "botJustify": {
+            "type": "string",
+            "description": "Horizontal alignment of the bottom banner."
+          },
+          "botJustify_v": {
+            "type": "string",
+            "description": "Alignment of the bottom banner in the vertical layout."
+          },
+          "topHeightOverride": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Height of the top banner."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "botHeightOverride": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Height of the bottom banner."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "font": {
+            "$ref": "#/components/schemas/ScreenFont"
+          },
+          "spaces": {
+            "$ref": "#/components/schemas/ScreenSpaces"
+          },
+          "dynamic": {
+            "$ref": "#/components/schemas/ScreenDynamic"
+          }
+        },
+        "description": "The screen's display settings. Beta: the layout parts may change. Fields marked deprecated are kept for older screens."
+      },
+      "ScreenDynamic": {
+        "type": "object",
+        "properties": {
+          "style": {
+            "description": "Style of the screen.",
+            "$ref": "#/components/schemas/CssStyle"
+          },
+          "grid": {
+            "description": "Style of the grid that holds the cells.",
+            "$ref": "#/components/schemas/CssStyle"
+          },
+          "copyrightStyle": {
+            "description": "Style of the copyright line.",
+            "$ref": "#/components/schemas/CssStyle"
+          },
+          "thresholdVariables": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "description": "Variables set at each occupancy threshold, in order: each entry maps a variable name to its value. An entry that is not a map is null, so positions do not shift.",
+            "examples": [
+              [
+                {
+                  "color": "#2ecc71",
+                  "label": "Low"
+                },
+                {
+                  "color": "#e74c3c",
+                  "label": "Full"
+                }
+              ]
+            ]
+          },
+          "zonesThresholdVariables": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "description": "Threshold variables per zone, by zone id.",
+            "examples": [
+              {
+                "lobby": [
+                  {
+                    "color": "#2ecc71"
+                  },
+                  {
+                    "color": "#e74c3c"
+                  }
+                ]
+              }
+            ]
+          },
+          "responsive": {
+            "type": "object",
+            "properties": {
+              "horizontal": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {}
+                },
+                "description": "Overrides in the horizontal layout, by rule."
+              },
+              "vertical": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {}
+                },
+                "description": "Overrides in the vertical layout, by rule."
+              }
+            },
+            "description": "Layout overrides by orientation.",
+            "examples": [
+              {
+                "vertical": {
+                  "cells.main.style": {
+                    "flexDirection": "column"
+                  }
+                }
+              }
+            ]
+          },
+          "popups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScreenPopup"
+            },
+            "description": "Popups of an experience screen: elements shown over the layout while their `shown` state is true."
+          },
+          "cells": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ScreenCell"
+            },
+            "description": "The cells of the layout, by name.",
+            "examples": [
+              {
+                "main": {
+                  "type": "col",
+                  "style": {
+                    "gap": "1vh"
+                  },
+                  "elements": [
+                    {
+                      "type": "text",
+                      "text": "{count} people",
+                      "locale": false
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "showLogo": {
+            "description": "Shows the logo.",
+            "type": [
+              "boolean",
+              "string"
+            ]
+          },
+          "overflowVerticalMobile": {
+            "description": "Lets the content scroll on vertical mobile.",
+            "type": [
+              "boolean",
+              "string"
+            ]
+          },
+          "countersNoBinaryColors": {
+            "description": "Counters do not use the two-color scheme.",
+            "type": [
+              "boolean",
+              "string"
+            ]
+          },
+          "map": {
+            "$ref": "#/components/schemas/ScreenMap"
+          },
+          "zonesMap": {
+            "deprecated": true,
+            "$ref": "#/components/schemas/ScreenMap"
+          },
+          "mappedin": {
+            "$ref": "#/components/schemas/ScreenMappedin"
+          },
+          "StatusCategories": {
+            "$ref": "#/components/schemas/ScreenStatusCategories"
+          },
+          "ZoneCategories": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "Zones of each category, by category name.",
+            "deprecated": true
+          },
+          "evoConfig": {
+            "$ref": "#/components/schemas/ScreenEvoConfig"
+          }
+        },
+        "description": "The dynamic screen. Everything inside may be a template: a text or style value may contain variables, written `{name}` or `$name`, a `a::b` pair (`a` in the horizontal layout, `b` in the vertical one) or a `fn:name ? a : b` choice, and a number or a flag may be written as such a string. Every key also has `<key>.maintenance` and `<key>.!maintenance` variants, with the same shape, used in or out of maintenance mode, at any depth. An item of a list may carry `vertical`, `horizontal` and `maintenance` to show it only in that layout or mode."
+      },
+      "ScreenElement": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "description": "What the element shows: `image`, `text`, `zoneMap`, `countersStatus`, `itemsStatus`, `legend`, `itemList`, `breadcrumbs`, `wellness`, `mappedin`, `predict`, `gauge` or `nearbyItemStatus`. Other values are kept.",
+            "type": "string"
+          },
+          "value": {
+            "description": "What the element shows: a string is the name of the value to read; an object or an array is the value itself, with its own variables."
+          },
+          "secondary": {
+            "description": "Extra settings of the element, as a string or an object; they depend on its type."
+          },
+          "text": {
+            "type": "string",
+            "description": "Text."
+          },
+          "locale": {
+            "description": "The text is a translation key.",
+            "type": [
+              "boolean",
+              "string"
+            ]
+          },
+          "image": {
+            "type": "string",
+            "description": "Image URL."
+          },
+          "color": {
+            "type": "string",
+            "description": "Color."
+          },
+          "id": {
+            "type": "string",
+            "description": "Id of the element."
+          },
+          "additionalInfo": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {},
+            "description": "Extra information shown with the element."
+          },
+          "compStyle": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {},
+            "description": "Style of the element's component."
+          },
+          "style": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {},
+            "description": "Style of the element."
+          },
+          "imageStyle": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {},
+            "description": "Style of the element's image."
+          },
+          "vertical": {
+            "description": "When set (any truthy value) and `horizontal` is not, shown only in the vertical layout."
+          },
+          "horizontal": {
+            "description": "When set (any truthy value) and `vertical` is not, shown only in the horizontal layout."
+          },
+          "maintenance": {
+            "description": "Shown only in maintenance mode when truthy, only outside it when falsy; always when absent."
+          }
+        },
+        "additionalProperties": {},
+        "description": "An element of a cell. Besides the fields below, other keys (such as `text_<locale>` translations or `.maintenance` variants) are kept as they are."
+      },
+      "ScreenEvoConfig": {
+        "type": "object",
+        "properties": {
+          "series": {
+            "description": "The series of the chart.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "hide": {
+                  "description": "The series is not drawn.",
+                  "type": [
+                    "boolean",
+                    "string"
+                  ]
+                },
+                "mapping": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "string"
+                    },
+                    "time": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "useLastNItems": {
+                  "description": "Only the last N items are used.",
+                  "type": [
+                    "integer",
+                    "string"
+                  ]
+                },
+                "options": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {},
+                  "description": "Options of the series."
+                }
+              }
+            }
+          },
+          "concatenated": {
+            "description": "The series are drawn one after the other.",
+            "type": [
+              "boolean",
+              "string"
+            ]
+          },
+          "options": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {},
+            "description": "Options of the chart."
+          }
+        },
+        "description": "Settings of the chart."
+      },
+      "ScreenFont": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Font family name."
+          },
+          "href": {
+            "type": "string",
+            "description": "Stylesheet URL that defines the font."
+          },
+          "src": {
+            "type": "string",
+            "description": "Font file URL."
+          },
+          "format": {
+            "type": "string",
+            "description": "Font file format, for example `woff2`."
+          },
+          "defined": {
+            "type": "boolean",
+            "description": "The font is already defined by the page: nothing to load."
+          },
+          "types": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ScreenFontFile"
+            },
+            "description": "Files per font weight."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "description": "The font the screen is drawn with."
+      },
+      "ScreenFontFile": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "href": {
+                "type": "string",
+                "description": "Stylesheet URL that defines the font."
+              },
+              "src": {
+                "type": "string",
+                "description": "Font file URL."
+              }
+            },
+            "required": [
+              "href"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "src": {
+                "type": "string",
+                "description": "Font file URL."
+              },
+              "href": {
+                "type": "string",
+                "description": "Stylesheet URL that defines the font."
+              }
+            },
+            "required": [
+              "src"
+            ]
+          }
+        ],
+        "description": "Where the font of a weight comes from: a stylesheet (`href`), a font file (`src`), or both. An entry with neither is left out."
+      },
+      "ScreenLogo": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "src": {
+                "type": "string",
+                "description": "Image URL."
+              },
+              "threshold": {
+                "description": "Occupancy from which the image is shown.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "src"
+            ]
+          }
+        ],
+        "description": "A logo: an image URL, or an image URL with the occupancy from which it is shown. An item with a `threshold` that is not a whole number is left out."
+      },
+      "ScreenMap": {
+        "type": "object",
+        "properties": {
+          "map": {
+            "type": "string",
+            "description": "Map image URL."
+          },
+          "zones": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScreenMapZone"
+            },
+            "description": "The zones drawn on the map."
+          },
+          "resizeScreen": {
+            "description": "Resize the screen to the map.",
+            "type": [
+              "boolean",
+              "string"
+            ]
+          },
+          "alignLeft": {
+            "description": "Align the map to the left.",
+            "type": [
+              "boolean",
+              "string"
+            ]
+          },
+          "alignRight": {
+            "description": "Align the map to the right.",
+            "type": [
+              "boolean",
+              "string"
+            ]
+          }
+        },
+        "description": "The map of the screen."
+      },
+      "ScreenMapZone": {
+        "type": "object",
+        "properties": {
+          "zone": {
+            "type": "string",
+            "description": "Zone id."
+          },
+          "left": {
+            "description": "Left edge of the zone.",
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "top": {
+            "description": "Top edge of the zone.",
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "width": {
+            "description": "Width of the zone.",
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "height": {
+            "description": "Height of the zone.",
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "points": {
+            "description": "Outline of the zone, as points (`x` and `y`, a number or null). A point that is not an object is null, so positions do not shift.",
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "x": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "y": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "x",
+                        "y"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {}
+                    }
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "paths": {
+            "description": "Outline of the zone, as drawing commands (a letter followed by numbers, null where a coordinate is not set), kept as stored.",
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": [
+                      "number",
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "contains": {
+            "description": "Zones drawn inside this one.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "isBackground": {
+            "description": "Drawn behind the other zones, with no data.",
+            "type": [
+              "boolean",
+              "string"
+            ]
+          },
+          "header": {
+            "description": "Shows the zone's header.",
+            "type": [
+              "boolean",
+              "string"
+            ]
+          },
+          "hideKPI": {
+            "description": "Hides the zone's value.",
+            "type": [
+              "boolean",
+              "string"
+            ]
+          },
+          "hideInMap": {
+            "description": "Not drawn on the map.",
+            "type": [
+              "boolean",
+              "string"
+            ]
+          },
+          "booked": {
+            "description": "Shows the zone's booking state.",
+            "type": [
+              "boolean",
+              "string"
+            ]
+          },
+          "isCounter": {
+            "description": "The zone is a counter.",
+            "type": [
+              "boolean",
+              "string"
+            ]
+          },
+          "titlePath": {
+            "description": "Line the zone's title follows.",
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "pointA": {
+                    "description": "Index of the first point of the line.",
+                    "type": [
+                      "number",
+                      "string"
+                    ]
+                  },
+                  "pointB": {
+                    "description": "Index of the second point of the line.",
+                    "type": [
+                      "number",
+                      "string"
+                    ]
+                  },
+                  "reverseTextDirection": {
+                    "description": "Writes the title the other way round.",
+                    "type": [
+                      "boolean",
+                      "string"
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "travelIconX": {
+            "description": "Horizontal position of the travel icon.",
+            "type": [
+              "number",
+              "null",
+              "string"
+            ]
+          },
+          "travelIconY": {
+            "description": "Vertical position of the travel icon.",
+            "type": [
+              "number",
+              "null",
+              "string"
+            ]
+          },
+          "border": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Border style."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "type": "string",
+            "description": "Display name."
+          },
+          "defaultColor": {
+            "type": "string",
+            "description": "Color when there is no data."
+          },
+          "textColor": {
+            "type": "string",
+            "description": "Text color."
+          },
+          "topHeader": {
+            "type": "string",
+            "description": "Text above the zone."
+          },
+          "bottomHeader": {
+            "type": "string",
+            "description": "Text below the zone."
+          },
+          "opacity": {
+            "description": "Opacity, from 0 to 1.",
+            "type": [
+              "number",
+              "null",
+              "string"
+            ]
+          },
+          "xStart": {
+            "deprecated": true,
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "xEnd": {
+            "deprecated": true,
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "yStart": {
+            "deprecated": true,
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "yEnd": {
+            "deprecated": true,
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "area": {
+            "description": "Area of the indoor map.",
+            "type": [
+              "string",
+              "number"
+            ]
+          },
+          "space": {
+            "description": "Space of the indoor map.",
+            "type": [
+              "string",
+              "number"
+            ]
+          },
+          "mappedin": {
+            "description": "Id of the zone in the indoor map.",
+            "type": [
+              "string",
+              "number"
+            ]
+          },
+          "floor": {
+            "description": "Floor of the indoor map.",
+            "type": [
+              "string",
+              "number"
+            ]
+          },
+          "elevation": {
+            "description": "Elevation in the indoor map.",
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "coordinates": {
+            "description": "Outline of the zone, as `[longitude, latitude]` pairs of numbers.",
+            "type": "array",
+            "items": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "items": false,
+              "minItems": 2,
+              "maxItems": 2
+            }
+          }
+        },
+        "required": [
+          "zone"
+        ],
+        "description": "A zone drawn on the map. A zone without `zone` is left out."
+      },
+      "ScreenMappedin": {
+        "type": "object",
+        "properties": {
+          "mapId": {
+            "type": "string",
+            "description": "Id of the indoor map."
+          },
+          "zones": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScreenMappedinZone"
+            },
+            "description": "The zones drawn on the indoor map."
+          },
+          "defaultLabels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Labels shown by default."
+          },
+          "distanceBetweenFloors": {
+            "description": "Distance between floors in the 3D view.",
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "zoom": {
+            "description": "Initial zoom.",
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "markers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "zone": {
+                  "type": "string",
+                  "description": "Zone id."
+                },
+                "name": {
+                  "type": "string",
+                  "description": "Display name."
+                },
+                "anchor": {
+                  "type": "string",
+                  "description": "Anchor of the marker."
+                },
+                "floor": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "latitude": {
+                  "type": [
+                    "number",
+                    "string"
+                  ]
+                },
+                "longitude": {
+                  "type": [
+                    "number",
+                    "string"
+                  ]
+                }
+              }
+            },
+            "description": "Markers on the indoor map."
+          },
+          "aggregatedSpaces": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "Spaces that are shown as one, by name."
+          },
+          "camera": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {},
+            "description": "Camera settings of the indoor map."
+          },
+          "target": {
+            "type": "string",
+            "description": "Zone the camera looks at."
+          },
+          "current": {
+            "type": "string",
+            "description": "Zone the screen is in."
+          }
+        },
+        "description": "Settings of the indoor map."
+      },
+      "ScreenMappedinArea": {
+        "type": "object",
+        "properties": {
+          "area": {
+            "description": "Area of the indoor map.",
+            "type": [
+              "string",
+              "number"
+            ]
+          },
+          "floor": {
+            "description": "Floor of the area.",
+            "type": [
+              "string",
+              "number"
+            ]
+          },
+          "elevation": {
+            "description": "Elevation of the floor.",
+            "type": [
+              "number",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "area"
+        ],
+        "description": "An area of the indoor map, on a floor."
+      },
+      "ScreenMappedinZone": {
+        "type": "object",
+        "properties": {
+          "zone": {
+            "type": "string",
+            "description": "Zone id."
+          },
+          "mappedin": {
+            "description": "Id, or ids, of the zone in the indoor map.",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "area": {
+            "description": "Area of the indoor map, or a list of areas with their floor and elevation.",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ScreenMappedinArea"
+                }
+              }
+            ]
+          },
+          "floor": {
+            "description": "Floor of the area.",
+            "type": [
+              "string",
+              "number"
+            ]
+          },
+          "elevation": {
+            "description": "Elevation of the floor.",
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "floorStack": {
+            "type": "string",
+            "description": "Floor stack the zone is in."
+          },
+          "hideColor": {
+            "description": "Does not paint the zone with its occupancy color.",
+            "type": [
+              "boolean",
+              "string"
+            ]
+          },
+          "altitude": {
+            "description": "Height at which the zone is drawn.",
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "isInnerRegion": {
+            "description": "The zone is inside another one.",
+            "type": [
+              "boolean",
+              "string"
+            ]
+          },
+          "coordinates": {
+            "description": "Outline of the zone, as `[longitude, latitude]` pairs of numbers.",
+            "type": "array",
+            "items": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "items": false,
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "name": {
+            "type": "string",
+            "description": "Display name."
+          },
+          "defaultColor": {
+            "type": "string",
+            "description": "Color when there is no data."
+          },
+          "textColor": {
+            "type": "string",
+            "description": "Text color."
+          },
+          "border": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Border style."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "opacity": {
+            "description": "Opacity, from 0 to 1.",
+            "type": [
+              "number",
+              "null",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "zone"
+        ],
+        "additionalProperties": {},
+        "description": "A zone of the indoor map. A zone without `zone` is left out. Besides the fields below, other keys are kept as they are: the zone goes to the map as it is."
+      },
+      "ScreenPopup": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "description": "What the element shows: `image`, `text`, `zoneMap`, `countersStatus`, `itemsStatus`, `legend`, `itemList`, `breadcrumbs`, `wellness`, `mappedin`, `predict`, `gauge` or `nearbyItemStatus`. Other values are kept.",
+            "type": "string"
+          },
+          "value": {
+            "description": "What the element shows: a string is the name of the value to read; an object or an array is the value itself, with its own variables."
+          },
+          "secondary": {
+            "description": "Extra settings of the element, as a string or an object; they depend on its type."
+          },
+          "text": {
+            "type": "string",
+            "description": "Text."
+          },
+          "locale": {
+            "description": "The text is a translation key.",
+            "type": [
+              "boolean",
+              "string"
+            ]
+          },
+          "image": {
+            "type": "string",
+            "description": "Image URL."
+          },
+          "color": {
+            "type": "string",
+            "description": "Color."
+          },
+          "id": {
+            "type": "string",
+            "description": "Id of the element."
+          },
+          "additionalInfo": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {},
+            "description": "Extra information shown with the element."
+          },
+          "compStyle": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {},
+            "description": "Style of the element's component."
+          },
+          "style": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {},
+            "description": "Style of the element."
+          },
+          "imageStyle": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {},
+            "description": "Style of the element's image."
+          },
+          "vertical": {
+            "description": "When set (any truthy value) and `horizontal` is not, shown only in the vertical layout."
+          },
+          "horizontal": {
+            "description": "When set (any truthy value) and `vertical` is not, shown only in the horizontal layout."
+          },
+          "maintenance": {
+            "description": "Shown only in maintenance mode when truthy, only outside it when falsy; always when absent."
+          },
+          "shown": {
+            "type": "string",
+            "description": "Name of the screen state that opens the popup (for example, a nearby item being selected): the popup is shown while it is true."
+          },
+          "responsiveOverride": {
+            "type": "object",
+            "properties": {
+              "horizontal": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {}
+                },
+                "description": "Overrides in the horizontal layout, by rule."
+              },
+              "vertical": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {}
+                },
+                "description": "Overrides in the vertical layout, by rule."
+              }
+            },
+            "description": "Layout overrides by orientation applied while the popup is shown."
+          }
+        },
+        "additionalProperties": {},
+        "description": "An element shown over the layout while its `shown` state is true (experience screens). It takes the fields of an element; other keys are kept as they are."
+      },
+      "ScreenSpace": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Space id."
+          },
+          "name": {
+            "type": "string",
+            "description": "Display name."
+          },
+          "zones": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Zones that make up the space."
+          },
+          "image": {
+            "type": "string",
+            "description": "Image URL."
+          },
+          "href": {
+            "type": "string",
+            "description": "Link opened by the space."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "description": "A space of the screen. Besides the fields below, keys named `name_<locale>` (for example `name_es`, `name_pt-BR`) hold the name in that locale, as a string; any other key is left out.",
+        "patternProperties": {
+          "^name_[a-z]{2}(-[A-Za-z]{2})?$": {
+            "type": "string"
+          }
+        }
+      },
+      "ScreenSpaceLogo": {
+        "type": "object",
+        "properties": {
+          "src": {
+            "type": "string",
+            "description": "Image URL."
+          },
+          "top": {
+            "type": "boolean",
+            "description": "Placed at the top."
+          },
+          "bottom": {
+            "type": "boolean",
+            "description": "Placed at the bottom."
+          },
+          "left": {
+            "type": "boolean",
+            "description": "Placed on the left."
+          },
+          "right": {
+            "type": "boolean",
+            "description": "Placed on the right."
+          },
+          "vertical": {
+            "type": "boolean",
+            "description": "Shown in the vertical layout."
+          },
+          "horizontal": {
+            "type": "boolean",
+            "description": "Shown in the horizontal layout."
+          },
+          "align": {
+            "type": "string",
+            "enum": [
+              "left",
+              "center",
+              "right",
+              "top",
+              "bottom"
+            ],
+            "description": "Alignment of the logo."
+          },
+          "padding": {
+            "type": "string",
+            "description": "Padding, as a CSS length."
+          }
+        },
+        "required": [
+          "src"
+        ],
+        "description": "A logo of the spaces screen."
+      },
+      "ScreenSpaces": {
+        "type": "object",
+        "properties": {
+          "list": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScreenSpace"
+            },
+            "description": "The spaces."
+          },
+          "logos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScreenSpaceLogo"
+            },
+            "description": "Logos of the spaces screen."
+          },
+          "expandImages": {
+            "type": "boolean",
+            "description": "Images fill their whole space."
+          },
+          "hMargins": {
+            "type": "object",
+            "properties": {
+              "top": {
+                "type": "string",
+                "description": "Top margin, as a CSS length."
+              },
+              "bottom": {
+                "type": "string",
+                "description": "Bottom margin, as a CSS length."
+              },
+              "left": {
+                "type": "string",
+                "description": "Left margin, as a CSS length."
+              },
+              "right": {
+                "type": "string",
+                "description": "Right margin, as a CSS length."
+              }
+            },
+            "description": "Margins in the horizontal layout."
+          },
+          "vMargins": {
+            "type": "object",
+            "properties": {
+              "top": {
+                "type": "string",
+                "description": "Top margin, as a CSS length."
+              },
+              "bottom": {
+                "type": "string",
+                "description": "Bottom margin, as a CSS length."
+              },
+              "left": {
+                "type": "string",
+                "description": "Left margin, as a CSS length."
+              },
+              "right": {
+                "type": "string",
+                "description": "Right margin, as a CSS length."
+              }
+            },
+            "description": "Margins in the vertical layout."
+          },
+          "gradientStyle": {
+            "description": "Style of the gradient over the images.",
+            "$ref": "#/components/schemas/CssStyle"
+          },
+          "forceBackendRender": {
+            "type": "boolean",
+            "description": "Use the server-rendered version of the screen."
+          }
+        },
+        "description": "The spaces screen: the spaces and how they are laid out."
+      },
+      "ScreenStatusCategories": {
+        "type": "object",
+        "properties": {
+          "categories": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "icon": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "The categories, by name."
+          }
+        },
+        "required": [
+          "categories"
+        ],
+        "description": "Categories of the status list."
       },
       "ZoneListingEntry": {
         "type": "object",
