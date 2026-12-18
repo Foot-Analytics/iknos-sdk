@@ -4099,7 +4099,7 @@
         }
       },
       "Unauthorized": {
-        "description": "The API key is missing or invalid.",
+        "description": "The credentials are missing or not recognized: no API key or screen credential, an unknown API key, or an unknown screen (`UNAUTHENTICATED`).",
         "content": {
           "application/problem+json": {
             "schema": {
@@ -4109,7 +4109,7 @@
         }
       },
       "Forbidden": {
-        "description": "The API key does not grant access to this resource.",
+        "description": "The credentials do not grant access to this resource (`ACCESS_DENIED`, `MISSING_SCOPE`, `WRITE_REQUIRES_ADMIN`), or the screen is disabled (`SCREEN_DISABLED`).",
         "content": {
           "application/problem+json": {
             "schema": {
